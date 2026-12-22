@@ -40,6 +40,10 @@ class SharedEngine:
             connection_string,
             echo=echo,
             pool_pre_ping=True,
+            # 每个 gunicorn 进程各有一个连接池；平时只保留 1 个连接，减少共享库上的闲置连接。
+            # 忙时上限仍为 1 + 14 = 15，与 SQLAlchemy 默认的 5 + 10 相同。
+            pool_size=1,
+            max_overflow=14,
         )
         session_local = sessionmaker(
             autocommit=False, autoflush=False, bind=engine
